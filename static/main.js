@@ -1,20 +1,77 @@
-async function loadCompanies() {
-  const search = document.getElementById("search").value;
-  const res = await fetch(`/companies?search=${search}`);
-  const data = await res.json();
+let showingAll = false;
 
+function renderCompanies(data) {
   const ul = document.getElementById("companyList");
   ul.innerHTML = "";
 
   data.forEach(c => {
-    ul.innerHTML += `<li><a href="/company.html?id=${c.id}">${c.name}</a></li>`;
+    const safeName = (c.name ?? "").replace(/'/g, "\\'");
+    ul.innerHTML += `
+      <li>
+        <a href="/company.html?id=${c.id}">${c.name}</a>
+        <button onclick="renameCompany(${c.id}, '${safeName}')">Edit</button>
+      </li>
+    `;
   });
 }
 
-async function addCompany() {
-  const name = document.getElementById("newCompany").value;
-  await fetch(`/companies?name=${name}`, { method: "POST" });
-  loadCompanies();
+async function loadAllCompanies() {
+  const res = await fetch(`/companies`);
+  const data = await res.json();
+  renderCompanies(data);
 }
 
-loadCompanies();
+async function searchCompanies() {
+  const search = document.getElementById("search").value.trim();
+
+  // If empty search, show nothing (your desired behavior)
+  if (!search) {
+    document.getElementById("companyList").innerHTML = "";
+    return;
+  }
+
+  const res = await fetch(`/companies?search=${encodeURIComponent(search)}`);
+  const data = await res.json();
+  renderCompanies(data);
+}
+
+async function addCompany() {
+  const name = document.getElementById("newCompany").value.trim();
+  if (!name) return;
+
+  await fetch(`/companies?name=${encodeURIComponent(name)}`, { method: "POST" });
+  document.getElementById("newCompany").value = "";
+
+  // Refresh based on current mode
+  if (showingAll) {
+    await loadAllCompanies();
+  } else {
+    await searchCompanies();
+  }
+}
+
+async function renameCompany(id, oldName) {
+  const name = prompt("New company name", oldName);
+  if (!name) return;
+
+  await fetch(`/companies/${id}?name=${encodeURIComponent(name)}`, { method: "PUT" });
+
+  // Refresh based on current mode
+  if (showingAll) {
+    await loadAllCompanies();
+  } else {
+    await searchCompanies();
+  }
+}
+
+function toggleAll(button) {
+  if (!showingAll) {
+    showingAll = true;
+    button.innerText = "Hide";
+    loadAllCompanies();
+  } else {
+    showingAll = false;
+    button.innerText = "Show All";
+    document.getElementById("companyList").innerHTML = "";
+  }
+}

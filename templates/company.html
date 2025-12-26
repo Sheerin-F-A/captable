@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Landing Page</title>
+  <link rel="stylesheet" href="/static/styles.css" />
+  <script src="/static/company.js"></script>
+</head>
+<body>
+<div class="wrapper">
+
+    <h2 id="companyName">Company</h2>
+
+    <h3>Options</h3>
+    <input id="optShares" placeholder="Shares" />
+    <input id="optPrice" placeholder="Exercise price" />
+    <button onclick="addOption()">Add Option</button>
+    <ul id="optionsList"></ul>
+
+    <h3>Stocks</h3>
+    <input id="stkShares" placeholder="Shares" />
+    <input id="stkPrice" placeholder="Price per share" />
+    <button onclick="addStock()">Add Stock</button>
+    <ul id="stocksList"></ul>
+
+</div>
+</body>
+</html>
+

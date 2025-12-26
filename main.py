@@ -1,9 +1,10 @@
 from fastapi import FastAPI, Depends
 from sqlalchemy.orm import Session
 from database import SessionLocal
-from models import Company
+from models import Company, Option, Stock
 from fastapi.staticfiles import StaticFiles
 from fastapi.responses import FileResponse
+from fastapi import HTTPException
 
 app = FastAPI()
 
@@ -20,6 +21,10 @@ def get_db():
 def home():
     return FileResponse("templates/index.html")
 
+@app.get("/company.html")
+def company_page():
+    return FileResponse("templates/company.html")
+
 @app.get("/companies")
 def list_companies(search: str = None, db: Session = Depends(get_db)):
     query = db.query(Company)
@@ -29,6 +34,8 @@ def list_companies(search: str = None, db: Session = Depends(get_db)):
 
 @app.post("/companies")
 def add_company(name: str, db: Session = Depends(get_db)):
+    if not name.strip():
+        raise HTTPException(status_code=400, detail="Company name cannot be empty")
     company = Company(name=name)  # create a new Company instance with the provided name, create a new Python object company using your model class Company
     db.add(company)
     db.commit() # to save the new company permanently
@@ -40,4 +47,36 @@ def update_company(company_id: int, name: str, db: Session = Depends(get_db)):
     company = db.get(Company, company_id)
     company.name = name
     db.commit()
+    return company
+
+@app.post("/companies/{company_id}/options")
+def add_option(company_id: int, shares: int, exercise_price: float, db: Session = Depends(get_db)):
+    opt = Option(company_id=company_id, shares=shares, exercise_price=exercise_price)
+    db.add(opt)
+    db.commit()
+    db.refresh(opt)
+    return opt
+
+@app.get("/companies/{company_id}/options")
+def list_options(company_id: int, db: Session = Depends(get_db)):
+    return db.query(Option).filter(Option.company_id == company_id).all()
+
+@app.post("/companies/{company_id}/stocks")
+def add_stock(company_id: int, shares: int, price_per_share: float, db: Session = Depends(get_db)):
+    stock = Stock(company_id=company_id, shares=shares, price_per_share=price_per_share)
+    db.add(stock)
+    db.commit()
+    db.refresh(stock)
+    return stock
+
+@app.get("/companies/{company_id}/stocks")
+def list_stocks(company_id: int, db: Session = Depends(get_db)):
+    return db.query(Stock).filter(Stock.company_id == company_id).all()
+
+@app.put("/companies/{company_id}")
+def update_company(company_id: int, name: str, db: Session = Depends(get_db)):
+    company = db.query(Company).get(company_id)
+    company.name = name
+    db.commit()
+    db.refresh(company)
     return company
