@@ -9,7 +9,11 @@ function renderCompanies(data) {
     ul.innerHTML += `
       <li>
         <a href="/company.html?id=${c.id}">${c.name}</a>
-        <button onclick="renameCompany(${c.id}, '${safeName}')">Edit</button>
+
+        <div>
+          <button onclick="renameCompany(${c.id}, '${safeName}')">Edit</button>
+          <button class="secondary" onclick="deleteCompany(${c.id})">Delete</button>
+        </div>
       </li>
     `;
   });
@@ -74,4 +78,13 @@ function toggleAll(button) {
     button.innerText = "Show All";
     document.getElementById("companyList").innerHTML = "";
   }
+}
+
+async function deleteCompany(id) {
+  if (!confirm("Delete this company and all related data?")) return;
+
+  await fetch(`/companies/${id}`, { method: "DELETE" });
+
+  if (showingAll) loadAllCompanies();
+  else searchCompanies();
 }

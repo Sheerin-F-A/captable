@@ -80,3 +80,58 @@ def update_company(company_id: int, name: str, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(company)
     return company
+
+@app.put("/options/{option_id}")
+def update_option(option_id: int, shares: int, exercise_price: float, db: Session = Depends(get_db)):
+    opt = db.query(Option).get(option_id)
+
+    opt.shares = shares
+    opt.exercise_price = exercise_price
+
+    db.commit()
+    db.refresh(opt)
+    return opt
+
+@app.put("/stocks/{stock_id}")
+def update_stock(stock_id: int, shares: int, price_per_share: float, db: Session = Depends(get_db)):
+    stk = db.query(Stock).get(stock_id)
+
+    stk.shares = shares
+    stk.price_per_share = price_per_share
+
+    db.commit()
+    db.refresh(stk)
+    return stk
+
+@app.delete("/options/{option_id}")
+def delete_option(option_id: int, db: Session = Depends(get_db)):
+    opt = db.query(Option).get(option_id)
+
+    if not opt:
+        return {"status": "not found"}
+
+    db.delete(opt)
+    db.commit()
+    return {"status": "deleted"}
+
+@app.delete("/stocks/{stock_id}")
+def delete_stock(stock_id: int, db: Session = Depends(get_db)):
+    stk = db.query(Stock).get(stock_id)
+
+    if not stk:
+        return {"status": "not found"}
+
+    db.delete(stk)
+    db.commit()
+    return {"status": "deleted"}
+
+@app.delete("/companies/{company_id}")
+def delete_company(company_id: int, db: Session = Depends(get_db)):
+    company = db.query(Company).get(company_id)
+
+    if not company:
+        return {"status": "not found"}
+
+    db.delete(company)
+    db.commit()
+    return {"status": "deleted"}
